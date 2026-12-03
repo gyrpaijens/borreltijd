@@ -40,4 +40,4 @@ const SINT_TEXT = {
 export const TEXT = IS_SINT ? SINT_TEXT : BORREL_TEXT;
 
 /** Achtergrond en mist van de 3D-scène. */
-export const SCENE_BG = IS_SINT ? '#2a080b' : '#0b0e14';
+export const SCENE_BG = IS_SINT ? '#4a0c12' : '#0b0e14';
