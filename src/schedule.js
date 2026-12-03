@@ -1,18 +1,74 @@
 // Rooster van BorrelTĳd: elke week op donderdag, in de tijdzone Europe/Amsterdam.
 //
-// Wil je de dag of tijden aanpassen? Wijzig alleen BORREL hieronder.
-// (De vaste teksten "16:30" en "donderdag" in de interface staan in
-// src/legacy/borreltijd-app.js en moet je daar ook even aanpassen.)
+// Wil je de dag of tijden aanpassen? Wijzig makeBorrel hieronder.
+//
+// Begintijd kiezen (wordt onthouden in deze browser):
+//   ?start=16:00   aftellen tot 16:00
+//   ?start=16:30   aftellen tot 16:30 (standaard)
+// of via de tijdknoppen linksboven in de pagina.
+//
+// Op /sinterklaas staat de Sinterklaas-versie: altijd aftellen tot 16:00.
 
 export const TIME_ZONE = 'Europe/Amsterdam';
 
-export const BORREL = {
-  weekday: 4, // 0 = zondag … 4 = donderdag … 6 = zaterdag
-  snackStart: [14, 0], // snacks beginnen te vallen
-  airfryer: [16, 20], // airfryer gaat open
-  party: [16, 30], // champagne! (het aftelmoment)
-  end: [18, 0], // einde feest
-};
+export const START_OPTIONS = ['16:00', '16:30'];
+const DEFAULT_START = '16:30';
+const STORAGE_KEY = 'borreltijd-start';
+
+/** true op /sinterklaas: Sinterklaas-thema, aftellen tot 16:00. */
+export const IS_SINT = (() => {
+  try {
+    return /^\/sinterklaas\/?$/i.test(window.location.pathname);
+  } catch {
+    return false;
+  }
+})();
+
+function readStart() {
+  if (IS_SINT) return '16:00';
+  let value = null;
+  try {
+    value = new URLSearchParams(window.location.search).get('start');
+    if (START_OPTIONS.includes(value)) localStorage.setItem(STORAGE_KEY, value);
+    else value = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    /* geen browser of geen localStorage: standaard gebruiken */
+  }
+  return START_OPTIONS.includes(value) ? value : DEFAULT_START;
+}
+
+/** Rooster voor een begintijd "HH:MM"; de airfryer gaat 10 minuten eerder open. */
+export function makeBorrel(start = DEFAULT_START) {
+  const [h, m] = start.split(':').map(Number);
+  const airfryer = h * 60 + m - 10;
+  return {
+    weekday: 4, // 0 = zondag … 4 = donderdag … 6 = zaterdag
+    snackStart: [14, 0], // snacks beginnen te vallen
+    airfryer: [Math.floor(airfryer / 60), airfryer % 60], // airfryer gaat open
+    party: [h, m], // champagne! (het aftelmoment)
+    end: [18, 0], // einde feest
+  };
+}
+
+export const START_TIME = readStart();
+export const BORREL = makeBorrel(START_TIME);
+
+const hhmm = ([h, m]) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+export const PARTY_LABEL = hhmm(BORREL.party);
+export const AIRFRYER_LABEL = hhmm(BORREL.airfryer);
+
+/** Kies een andere begintijd, onthoud hem en herlaad de pagina. */
+export function setStartTime(value) {
+  if (!START_OPTIONS.includes(value)) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, value);
+  } catch {
+    /* negeren */
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.delete('start');
+  window.location.replace(url.toString());
+}
 
 const partsFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: TIME_ZONE,
@@ -52,15 +108,15 @@ function amsterdamToUtc(y, m, d, h = 0, min = 0) {
 }
 
 /** Tijdstippen van de borrel op een kalenderdag (dag mag buiten 1–31 vallen; wordt genormaliseerd). */
-function eventsOnDay(y, m, d) {
+function eventsOnDay(y, m, d, borrel) {
   const day = new Date(Date.UTC(y, m - 1, d));
   const [Y, M, D] = [day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate()];
   const at = ([h, min]) => amsterdamToUtc(Y, M, D, h, min);
   return {
-    snack_start_ms: at(BORREL.snackStart),
-    airfryer_ms: at(BORREL.airfryer),
-    party_ms: at(BORREL.party),
-    party_end_ms: at(BORREL.end),
+    snack_start_ms: at(borrel.snackStart),
+    airfryer_ms: at(borrel.airfryer),
+    party_ms: at(borrel.party),
+    party_end_ms: at(borrel.end),
   };
 }
 
@@ -71,18 +127,18 @@ function eventsOnDay(y, m, d) {
  * - Daarna rollen ze door naar de volgende donderdag. Tot middernacht blijft de
  *   fase "after" ("Deze ronde is voorbij"), daarna telt de klok gewoon verder af.
  */
-export function getBorrelState(now = Date.now()) {
+export function getBorrelState(now = Date.now(), borrel = BORREL) {
   const t = amsterdamParts(now);
   const weekdayToday = new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay();
-  let delta = (BORREL.weekday - weekdayToday + 7) % 7;
+  let delta = (borrel.weekday - weekdayToday + 7) % 7;
 
-  let events = eventsOnDay(t.y, t.m, t.d + delta);
+  let events = eventsOnDay(t.y, t.m, t.d + delta, borrel);
 
   if (delta === 0 && now >= events.party_end_ms) {
     const afterFrom = events.party_end_ms;
     delta = 7;
     events = {
-      ...eventsOnDay(t.y, t.m, t.d + delta),
+      ...eventsOnDay(t.y, t.m, t.d + delta, borrel),
       after_from_ms: afterFrom,
       after_until_ms: amsterdamToUtc(t.y, t.m, t.d + 1, 0, 0), // middernacht
     };

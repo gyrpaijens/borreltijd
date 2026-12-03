@@ -1,5 +1,10 @@
 /* BorrelTijd: dynamische RGB-lasers van boven naar beneden */
 import { isLowPerf, onPerfChange } from '../perf.js';
+import { IS_SINT } from '../theme.js';
+
+// Sinterklaas: rood en goud in plaats van paars/blauw.
+const baseHue = (i) => (IS_SINT ? (i % 2 ? 42 : 352) : 255 + i * 17);
+const rayStep = IS_SINT ? 1.2 : 5.2;
 
 (() => {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -17,10 +22,10 @@ import { isLowPerf, onPerfChange } from '../perf.js';
 
   let w = 0, h = 0, dpr = 1, raf = 0, lastDraw = 0;
   const fixtures = [0.08, 0.36, 0.64, 0.92].map((x, i) => ({
-    x, phase: i * 1.7, hue: 255 + i * 17,
+    x, phase: i * 1.7, hue: baseHue(i),
     rays: Array.from({length: 13}, (_, j) => ({
       spread: (j / 12 - .5) * .92,
-      hue: (255 + i * 17 + j * 5.2) % 360,
+      hue: (baseHue(i) + j * rayStep) % 360,
       width: .75 + (j % 4) * .38,
       phase: j * .63
     }))

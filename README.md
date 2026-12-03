@@ -2,6 +2,8 @@
 
 Aftellen tot **elke donderdag 16:30** (tijdzone Europe/Amsterdam, zomer-/wintertijd wordt automatisch goed berekend).
 
+Liever aftellen tot **16:00**? Klik linksboven op `16:00` (wordt onthouden in de browser), of open de pagina met `?start=16:00` (terug: `?start=16:30`). De airfryer gaat dan om 15:50 open.
+
 | Moment                  | Wat er gebeurt                                    |
 | ----------------------- | ------------------------------------------------- |
 | tot donderdag 14:00     | aftellen (dagen : uren : minuten : seconden)      |

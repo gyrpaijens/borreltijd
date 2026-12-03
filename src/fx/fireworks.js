@@ -1,5 +1,6 @@
 /* BorrelTijd finale: gesproken PARTY + kleurrijk siervuurwerk. Werkt lokaal in Edge/Chrome. */
 import { isLowPerf, onPerfChange } from '../perf.js';
+import { IS_SINT } from '../theme.js';
 
 (() => {
   const PARTY_SELECTOR = '[data-testid="borreltijd-celebration-takeover"]';
@@ -10,7 +11,9 @@ import { isLowPerf, onPerfChange } from '../perf.js';
   let canvas, ctx, width = 0, height = 0, dpr = 1;
   const rockets = [];
   const sparks = [];
-  const palette = ['#ffdf70', '#ff4f81', '#65e7ff', '#a78bfa', '#7dffb2', '#ff9c45', '#ffffff'];
+  const palette = IS_SINT
+    ? ['#ffd770', '#e7b53c', '#d4202c', '#ff4d5a', '#fff4d6', '#ffffff']
+    : ['#ffdf70', '#ff4f81', '#65e7ff', '#a78bfa', '#7dffb2', '#ff9c45', '#ffffff'];
 
 
   function resize() {
