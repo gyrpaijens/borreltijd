@@ -1,0 +1,46 @@
+/* Sinterklaas-thema: alleen actief op /sinterklaas (class "sint" op <html>). */
+html.sint.dark {
+  --background: #2a080b;
+  --card: #3a0c10;
+  --popover: #3a0c10;
+  --primary: #e7b53c;
+  --ring: #e7b53c;
+  --secondary: #4a1216;
+  --muted: #4a1216;
+  --accent: #4a1216;
+  --muted-foreground: #e9cfa8;
+  --border: #e7b53c33;
+}
+
+html.sint .bg-\[\#0b0e14\] {
+  background-color: #2a080b;
+  background-image: radial-gradient(ellipse at 50% 0%, #6b1219 0%, #2a080b 60%, #160405 100%);
+}
+
+/* Glanzende letters in rood, goud en wit. */
+html.sint .shimmer-text {
+  background-image: linear-gradient(100deg, #fff4d6 12%, #e7b53c 34%, #ffffff 50%, #d4202c 64%, #fff4d6 88%);
+}
+
+html.sint .glass-hud {
+  background: #3a0a0fcc;
+  border-color: #e7b53c66;
+  box-shadow: 0 18px 46px #00000073, inset 0 1px #ffe9b31a, 0 0 0 1px #8b111a;
+}
+
+html.sint .text-slate-400,
+html.sint .text-slate-500 {
+  color: #e9cfa8;
+}
+
+/* Mijter voor de titel. */
+html.sint [data-testid='app-header-brand']::before {
+  content: '';
+  display: inline-block;
+  width: 1.15em;
+  height: 1.4em;
+  margin-right: 0.4em;
+  vertical-align: -0.3em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Cpath d='M4 46 L4 22 Q4 8 20 2 Q36 8 36 22 L36 46 Z' fill='%23d4202c' stroke='%23e7b53c' stroke-width='3'/%3E%3Cpath d='M4 38 H36' stroke='%23e7b53c' stroke-width='3'/%3E%3Cpath d='M20 12 V30 M13 19 H27' stroke='%23e7b53c' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}

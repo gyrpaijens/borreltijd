@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getBorrelState } from './schedule.js';
+import { getBorrelState, makeBorrel } from './schedule.js';
 
 // Handige helper: Amsterdamse wandkloktijd → UTC (zomer = UTC+2, winter = UTC+1)
 const utc = (iso) => Date.parse(iso);
@@ -66,4 +66,14 @@ test('jaarwisseling', () => {
   assert.equal(s.events.party_ms, utc('2026-12-31T15:30:00Z'));
   const next = getBorrelState(utc('2026-12-31T18:00:00Z'));
   assert.equal(next.events.party_ms, utc('2027-01-07T15:30:00Z'));
+});
+
+test('optie 16:00: telt af naar donderdag 16:00, airfryer om 15:50', () => {
+  const b = makeBorrel('16:00');
+  const s = getBorrelState(utc('2026-11-18T09:00:00Z'), b); // wo 10:00 NL
+  assert.equal(s.events.party_ms, utc('2026-11-19T15:00:00Z'));
+  assert.equal(s.events.airfryer_ms, utc('2026-11-19T14:50:00Z'));
+  assert.equal(getBorrelState(utc('2026-11-19T14:50:00Z'), b).phase, 'airfryer'); // 15:50 NL
+  assert.equal(getBorrelState(utc('2026-11-19T15:00:00Z'), b).phase, 'party'); // 16:00 NL
+  assert.equal(getBorrelState(utc('2026-11-19T17:00:00Z'), b).phase, 'after'); // 18:00 NL
 });
